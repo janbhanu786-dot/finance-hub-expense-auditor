@@ -1,0 +1,698 @@
+[
+  {
+    "logId": "LOG-1796717403026-1",
+    "claimId": "CLM-101",
+    "employeeId": "EMP-12",
+    "employeeName": "Rahul Verma",
+    "department": "Sales",
+    "merchantName": "Uber India",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Claim within allowable limits for taxi expenses.",
+    "submittedAmount": 500,
+    "approvedAmount": 500,
+    "timestamp": "2026-12-08T08:10:03.026Z"
+  },
+  {
+    "logId": "LOG-1796717403026-2",
+    "claimId": "CLM-102",
+    "employeeId": "EMP-12",
+    "employeeName": "Rahul Verma",
+    "department": "Sales",
+    "merchantName": "MTR Restaurant",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Claim within allowable limits for food expenses.",
+    "submittedAmount": 800,
+    "approvedAmount": 800,
+    "timestamp": "2026-12-08T08:10:03.026Z"
+  },
+  {
+    "logId": "LOG-1796717403026-3",
+    "claimId": "CLM-103",
+    "employeeId": "EMP-18",
+    "employeeName": "Sneha Iyer",
+    "department": "Marketing",
+    "merchantName": "Punjab Grill",
+    "decision": "Auto-Approved",
+    "policyIds": [
+      "POL-03"
+    ],
+    "reason": "Claim exceeds daily food allowance of ₹1,000. ₹1,000 approved, ₹500 excess rejected.",
+    "submittedAmount": 1500,
+    "approvedAmount": 1000,
+    "timestamp": "2026-12-08T08:10:03.026Z"
+  },
+  {
+    "logId": "LOG-1796717403026-4",
+    "claimId": "CLM-104",
+    "employeeId": "EMP-24",
+    "employeeName": "Karthik Nair",
+    "department": "Sales",
+    "merchantName": "The Irish House",
+    "decision": "Rejected",
+    "policyIds": [
+      "POL-05"
+    ],
+    "reason": "Claim includes alcohol (draught beer), which is strictly prohibited per Policy 4.2.",
+    "submittedAmount": 2000,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:10:03.026Z"
+  },
+  {
+    "logId": "LOG-1796717403026-5",
+    "claimId": "CLM-105",
+    "employeeId": "EMP-31",
+    "employeeName": "Anjali Rao",
+    "department": "Engineering",
+    "merchantName": "Toit Kitchen",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-04"
+    ],
+    "reason": "Weekend expense submitted without a valid pre-approval ID.",
+    "submittedAmount": 920,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:10:03.026Z"
+  },
+  {
+    "logId": "LOG-1796717403026-6",
+    "claimId": "CLM-106",
+    "employeeId": "EMP-15",
+    "employeeName": "Vikram Malhotra",
+    "department": "Sales",
+    "merchantName": "Spice Garden",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Potential split billing detected (group totaling > ₹5,000 within 24hrs) and statistical spending anomaly.",
+    "submittedAmount": 4900,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:10:03.026Z"
+  },
+  {
+    "logId": "LOG-1796717403026-7",
+    "claimId": "CLM-107",
+    "employeeId": "EMP-15",
+    "employeeName": "Vikram Malhotra",
+    "department": "Sales",
+    "merchantName": "Spice Garden Restro",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Potential split billing detected (group totaling > ₹5,000 within 24hrs) and statistical spending anomaly.",
+    "submittedAmount": 4850,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:10:03.026Z"
+  },
+  {
+    "logId": "LOG-1796717403026-8",
+    "claimId": "CLM-108",
+    "employeeId": "EMP-15",
+    "employeeName": "Vikram Malhotra",
+    "department": "Sales",
+    "merchantName": "Spice Garden Pvt Ltd",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Potential split billing detected (group totaling > ₹5,000 within 24hrs) and statistical spending anomaly.",
+    "submittedAmount": 4950,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:10:03.026Z"
+  },
+  {
+    "logId": "LOG-1796717403026-9",
+    "claimId": "CLM-109",
+    "employeeId": "EMP-42",
+    "employeeName": "Priya Krishnan",
+    "department": "Engineering",
+    "merchantName": "Lemon Tree Hotel",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Stay within policy limits with valid pre-approval.",
+    "submittedAmount": 4200,
+    "approvedAmount": 4200,
+    "timestamp": "2026-12-08T08:10:03.026Z"
+  },
+  {
+    "logId": "LOG-1796717403026-10",
+    "claimId": "CLM-110",
+    "employeeId": "EMP-70",
+    "employeeName": "Neha Kulkarni",
+    "department": "Sales",
+    "merchantName": "Paper Receipt #09",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-07"
+    ],
+    "reason": "Receipt is unreadable; fails integrity check under Policy 6.1.",
+    "submittedAmount": 950,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:10:03.026Z"
+  },
+  {
+    "logId": "LOG-1796717376336-1",
+    "claimId": "CLM-101",
+    "employeeId": "EMP-12",
+    "employeeName": "Rahul Verma",
+    "department": "Sales",
+    "merchantName": "Uber India",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Claim within allowable limits for taxi expenses.",
+    "submittedAmount": 500,
+    "approvedAmount": 500,
+    "timestamp": "2026-12-08T08:09:36.336Z"
+  },
+  {
+    "logId": "LOG-1796717376336-2",
+    "claimId": "CLM-102",
+    "employeeId": "EMP-12",
+    "employeeName": "Rahul Verma",
+    "department": "Sales",
+    "merchantName": "MTR Restaurant",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Claim within allowable limits for food expenses.",
+    "submittedAmount": 800,
+    "approvedAmount": 800,
+    "timestamp": "2026-12-08T08:09:36.336Z"
+  },
+  {
+    "logId": "LOG-1796717376336-3",
+    "claimId": "CLM-103",
+    "employeeId": "EMP-18",
+    "employeeName": "Sneha Iyer",
+    "department": "Marketing",
+    "merchantName": "Punjab Grill",
+    "decision": "Auto-Approved",
+    "policyIds": [
+      "POL-03"
+    ],
+    "reason": "Claim exceeds daily food allowance of ₹1,000. ₹1,000 approved, ₹500 excess rejected.",
+    "submittedAmount": 1500,
+    "approvedAmount": 1000,
+    "timestamp": "2026-12-08T08:09:36.336Z"
+  },
+  {
+    "logId": "LOG-1796717376336-4",
+    "claimId": "CLM-104",
+    "employeeId": "EMP-24",
+    "employeeName": "Karthik Nair",
+    "department": "Sales",
+    "merchantName": "The Irish House",
+    "decision": "Rejected",
+    "policyIds": [
+      "POL-05"
+    ],
+    "reason": "Claim includes alcohol (draught beer), which is strictly prohibited per Policy 4.2.",
+    "submittedAmount": 2000,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:09:36.336Z"
+  },
+  {
+    "logId": "LOG-1796717376336-5",
+    "claimId": "CLM-105",
+    "employeeId": "EMP-31",
+    "employeeName": "Anjali Rao",
+    "department": "Engineering",
+    "merchantName": "Toit Kitchen",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-04"
+    ],
+    "reason": "Weekend expense submitted without a valid pre-approval ID.",
+    "submittedAmount": 920,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:09:36.336Z"
+  },
+  {
+    "logId": "LOG-1796717376336-6",
+    "claimId": "CLM-106",
+    "employeeId": "EMP-15",
+    "employeeName": "Vikram Malhotra",
+    "department": "Sales",
+    "merchantName": "Spice Garden",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Potential split billing detected (group totaling > ₹5,000 within 24hrs) and statistical spending anomaly.",
+    "submittedAmount": 4900,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:09:36.336Z"
+  },
+  {
+    "logId": "LOG-1796717376336-7",
+    "claimId": "CLM-107",
+    "employeeId": "EMP-15",
+    "employeeName": "Vikram Malhotra",
+    "department": "Sales",
+    "merchantName": "Spice Garden Restro",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Potential split billing detected (group totaling > ₹5,000 within 24hrs) and statistical spending anomaly.",
+    "submittedAmount": 4850,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:09:36.336Z"
+  },
+  {
+    "logId": "LOG-1796717376336-8",
+    "claimId": "CLM-108",
+    "employeeId": "EMP-15",
+    "employeeName": "Vikram Malhotra",
+    "department": "Sales",
+    "merchantName": "Spice Garden Pvt Ltd",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Potential split billing detected (group totaling > ₹5,000 within 24hrs) and statistical spending anomaly.",
+    "submittedAmount": 4950,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:09:36.336Z"
+  },
+  {
+    "logId": "LOG-1796717376336-9",
+    "claimId": "CLM-109",
+    "employeeId": "EMP-42",
+    "employeeName": "Priya Krishnan",
+    "department": "Engineering",
+    "merchantName": "Lemon Tree Hotel",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Stay within policy limits with valid pre-approval.",
+    "submittedAmount": 4200,
+    "approvedAmount": 4200,
+    "timestamp": "2026-12-08T08:09:36.336Z"
+  },
+  {
+    "logId": "LOG-1796717376336-10",
+    "claimId": "CLM-110",
+    "employeeId": "EMP-70",
+    "employeeName": "Neha Kulkarni",
+    "department": "Sales",
+    "merchantName": "Paper Receipt #09",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-07"
+    ],
+    "reason": "Receipt is unreadable; fails integrity check under Policy 6.1.",
+    "submittedAmount": 950,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:09:36.336Z"
+  },
+  {
+    "logId": "LOG-1796717330949-1",
+    "claimId": "CLM-201",
+    "employeeId": "EMP-12",
+    "employeeName": "Rahul Verma",
+    "department": "Sales",
+    "merchantName": "Bukhara Fine Dining",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-00"
+    ],
+    "reason": "The claim reflects a significant statistical anomaly (Z-score 91.29) relative to the employee's historical average. Per company guidelines, anomaly-flagged items require manual verification.",
+    "submittedAmount": 9800,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:08:50.949Z"
+  },
+  {
+    "logId": "LOG-1796717330949-2",
+    "claimId": "CLM-202",
+    "employeeId": "EMP-55",
+    "employeeName": "Rohan Mehta",
+    "department": "Marketing",
+    "merchantName": "Meru Airport Cab",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "This claim is identified as a possible duplicate of CLM-203.",
+    "submittedAmount": 1450,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:08:50.949Z"
+  },
+  {
+    "logId": "LOG-1796717330949-3",
+    "claimId": "CLM-203",
+    "employeeId": "EMP-55",
+    "employeeName": "Rohan Mehta",
+    "department": "Marketing",
+    "merchantName": "Meru Airport Cab",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "This claim is identified as a possible duplicate of CLM-202.",
+    "submittedAmount": 1450,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:08:50.949Z"
+  },
+  {
+    "logId": "LOG-1796717330949-4",
+    "claimId": "CLM-204",
+    "employeeId": "EMP-61",
+    "employeeName": "Divya Menon",
+    "department": "HR",
+    "merchantName": "ABC Restaurant",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-07"
+    ],
+    "reason": "The claimed amount of ₹1,450 does not match the actual receipt total of ₹1,300.",
+    "submittedAmount": 1450,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:08:50.949Z"
+  },
+  {
+    "logId": "LOG-1796717330949-5",
+    "claimId": "CLM-205",
+    "employeeId": "EMP-74",
+    "employeeName": "Arjun Joshi",
+    "department": "Engineering",
+    "merchantName": "Haldirams",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Claim is within daily limits and meets all policy requirements.",
+    "submittedAmount": 640,
+    "approvedAmount": 640,
+    "timestamp": "2026-12-08T08:08:50.949Z"
+  },
+  {
+    "logId": "LOG-1796717308228-1",
+    "claimId": "CLM-201",
+    "employeeId": "EMP-12",
+    "employeeName": "Rahul Verma",
+    "department": "Sales",
+    "merchantName": "Bukhara Fine Dining",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-08"
+    ],
+    "reason": "Claim flagged due to significant statistical anomaly (Z-score 91.29) against historical spending patterns, requiring verification despite pre-approval.",
+    "submittedAmount": 9800,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:08:28.228Z"
+  },
+  {
+    "logId": "LOG-1796717308228-2",
+    "claimId": "CLM-202",
+    "employeeId": "EMP-55",
+    "employeeName": "Rohan Mehta",
+    "department": "Marketing",
+    "merchantName": "Meru Airport Cab",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Claim flagged as a potential duplicate of CLM-203. Investigation required to verify if this represents a single transaction or two separate instances.",
+    "submittedAmount": 1450,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:08:28.228Z"
+  },
+  {
+    "logId": "LOG-1796717308228-3",
+    "claimId": "CLM-203",
+    "employeeId": "EMP-55",
+    "employeeName": "Rohan Mehta",
+    "department": "Marketing",
+    "merchantName": "Meru Airport Cab",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Claim flagged as a potential duplicate of CLM-202. Investigation required to verify if this represents a single transaction or two separate instances.",
+    "submittedAmount": 1450,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:08:28.228Z"
+  },
+  {
+    "logId": "LOG-1796717308228-4",
+    "claimId": "CLM-204",
+    "employeeId": "EMP-61",
+    "employeeName": "Divya Menon",
+    "department": "HR",
+    "merchantName": "ABC Restaurant",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-07"
+    ],
+    "reason": "Claimed amount (₹1,450) does not match the receipt total (₹1,300), violating Policy 6.1 (POL-07).",
+    "submittedAmount": 1450,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:08:28.228Z"
+  },
+  {
+    "logId": "LOG-1796717308228-5",
+    "claimId": "CLM-205",
+    "employeeId": "EMP-74",
+    "employeeName": "Arjun Joshi",
+    "department": "Engineering",
+    "merchantName": "Haldirams",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Claim adheres to all policies and is within the daily food allowance cap of ₹1,000.",
+    "submittedAmount": 640,
+    "approvedAmount": 640,
+    "timestamp": "2026-12-08T08:08:28.228Z"
+  },
+  {
+    "logId": "LOG-1796717259397-1",
+    "claimId": "CLM-201",
+    "employeeId": "EMP-12",
+    "employeeName": "Rahul Verma",
+    "department": "Sales",
+    "merchantName": "Bukhara Fine Dining",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-08"
+    ],
+    "reason": "Claim flagged due to significant statistical anomaly (Z-score 91.29) against historical spending patterns, requiring verification despite pre-approval.",
+    "submittedAmount": 9800,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:07:39.397Z"
+  },
+  {
+    "logId": "LOG-1796717259397-2",
+    "claimId": "CLM-202",
+    "employeeId": "EMP-55",
+    "employeeName": "Rohan Mehta",
+    "department": "Marketing",
+    "merchantName": "Meru Airport Cab",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Claim flagged as a potential duplicate of CLM-203. Investigation required to verify if this represents a single transaction or two separate instances.",
+    "submittedAmount": 1450,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:07:39.397Z"
+  },
+  {
+    "logId": "LOG-1796717259397-3",
+    "claimId": "CLM-203",
+    "employeeId": "EMP-55",
+    "employeeName": "Rohan Mehta",
+    "department": "Marketing",
+    "merchantName": "Meru Airport Cab",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Claim flagged as a potential duplicate of CLM-202. Investigation required to verify if this represents a single transaction or two separate instances.",
+    "submittedAmount": 1450,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:07:39.397Z"
+  },
+  {
+    "logId": "LOG-1796717259397-4",
+    "claimId": "CLM-204",
+    "employeeId": "EMP-61",
+    "employeeName": "Divya Menon",
+    "department": "HR",
+    "merchantName": "ABC Restaurant",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-07"
+    ],
+    "reason": "Claimed amount (₹1,450) does not match the receipt total (₹1,300), violating Policy 6.1 (POL-07).",
+    "submittedAmount": 1450,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:07:39.397Z"
+  },
+  {
+    "logId": "LOG-1796717259397-5",
+    "claimId": "CLM-205",
+    "employeeId": "EMP-74",
+    "employeeName": "Arjun Joshi",
+    "department": "Engineering",
+    "merchantName": "Haldirams",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Claim adheres to all policies and is within the daily food allowance cap of ₹1,000.",
+    "submittedAmount": 640,
+    "approvedAmount": 640,
+    "timestamp": "2026-12-08T08:07:39.397Z"
+  },
+  {
+    "logId": "LOG-1796717232927-1",
+    "claimId": "CLM-101",
+    "employeeId": "EMP-12",
+    "employeeName": "Rahul Verma",
+    "department": "Sales",
+    "merchantName": "Uber India",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Claim within allowable limits for taxi expenses.",
+    "submittedAmount": 500,
+    "approvedAmount": 500,
+    "timestamp": "2026-12-08T08:07:12.925Z"
+  },
+  {
+    "logId": "LOG-1796717232927-2",
+    "claimId": "CLM-102",
+    "employeeId": "EMP-12",
+    "employeeName": "Rahul Verma",
+    "department": "Sales",
+    "merchantName": "MTR Restaurant",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Claim within allowable limits for food expenses.",
+    "submittedAmount": 800,
+    "approvedAmount": 800,
+    "timestamp": "2026-12-08T08:07:12.925Z"
+  },
+  {
+    "logId": "LOG-1796717232927-3",
+    "claimId": "CLM-103",
+    "employeeId": "EMP-18",
+    "employeeName": "Sneha Iyer",
+    "department": "Marketing",
+    "merchantName": "Punjab Grill",
+    "decision": "Auto-Approved",
+    "policyIds": [
+      "POL-03"
+    ],
+    "reason": "Claim exceeds daily food allowance of ₹1,000. ₹1,000 approved, ₹500 excess rejected.",
+    "submittedAmount": 1500,
+    "approvedAmount": 1000,
+    "timestamp": "2026-12-08T08:07:12.925Z"
+  },
+  {
+    "logId": "LOG-1796717232927-4",
+    "claimId": "CLM-104",
+    "employeeId": "EMP-24",
+    "employeeName": "Karthik Nair",
+    "department": "Sales",
+    "merchantName": "The Irish House",
+    "decision": "Rejected",
+    "policyIds": [
+      "POL-05"
+    ],
+    "reason": "Claim includes alcohol (draught beer), which is strictly prohibited per Policy 4.2.",
+    "submittedAmount": 2000,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:07:12.925Z"
+  },
+  {
+    "logId": "LOG-1796717232927-5",
+    "claimId": "CLM-105",
+    "employeeId": "EMP-31",
+    "employeeName": "Anjali Rao",
+    "department": "Engineering",
+    "merchantName": "Toit Kitchen",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-04"
+    ],
+    "reason": "Weekend expense submitted without a valid pre-approval ID.",
+    "submittedAmount": 920,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:07:12.925Z"
+  },
+  {
+    "logId": "LOG-1796717232927-6",
+    "claimId": "CLM-106",
+    "employeeId": "EMP-15",
+    "employeeName": "Vikram Malhotra",
+    "department": "Sales",
+    "merchantName": "Spice Garden",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Potential split billing detected (group totaling > ₹5,000 within 24hrs) and statistical spending anomaly.",
+    "submittedAmount": 4900,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:07:12.925Z"
+  },
+  {
+    "logId": "LOG-1796717232927-7",
+    "claimId": "CLM-107",
+    "employeeId": "EMP-15",
+    "employeeName": "Vikram Malhotra",
+    "department": "Sales",
+    "merchantName": "Spice Garden Restro",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Potential split billing detected (group totaling > ₹5,000 within 24hrs) and statistical spending anomaly.",
+    "submittedAmount": 4850,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:07:12.925Z"
+  },
+  {
+    "logId": "LOG-1796717232927-8",
+    "claimId": "CLM-108",
+    "employeeId": "EMP-15",
+    "employeeName": "Vikram Malhotra",
+    "department": "Sales",
+    "merchantName": "Spice Garden Pvt Ltd",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-06"
+    ],
+    "reason": "Potential split billing detected (group totaling > ₹5,000 within 24hrs) and statistical spending anomaly.",
+    "submittedAmount": 4950,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:07:12.925Z"
+  },
+  {
+    "logId": "LOG-1796717232927-9",
+    "claimId": "CLM-109",
+    "employeeId": "EMP-42",
+    "employeeName": "Priya Krishnan",
+    "department": "Engineering",
+    "merchantName": "Lemon Tree Hotel",
+    "decision": "Auto-Approved",
+    "policyIds": [],
+    "reason": "Stay within policy limits with valid pre-approval.",
+    "submittedAmount": 4200,
+    "approvedAmount": 4200,
+    "timestamp": "2026-12-08T08:07:12.925Z"
+  },
+  {
+    "logId": "LOG-1796717232927-10",
+    "claimId": "CLM-110",
+    "employeeId": "EMP-70",
+    "employeeName": "Neha Kulkarni",
+    "department": "Sales",
+    "merchantName": "Paper Receipt #09",
+    "decision": "Flagged for Clarification",
+    "policyIds": [
+      "POL-07"
+    ],
+    "reason": "Receipt is unreadable; fails integrity check under Policy 6.1.",
+    "submittedAmount": 950,
+    "approvedAmount": 0,
+    "timestamp": "2026-12-08T08:07:12.925Z"
+  }
+]
