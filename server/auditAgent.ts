@@ -28,7 +28,7 @@ function sleep(ms: number): Promise<void> {
 
 function isTransientHighDemandError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err ?? "");
-  return /503|UNAVAILABLE|high demand|overloaded|429|ECONNRESET|ETIMEDOUT/i.test(
+  return /503|UNAVAILABLE|high demand|overloaded|429|ECONNRESET|ETIMEDOUT|500|INTERNAL|aborted|timeout/i.test(
     msg
   );
 }
@@ -40,6 +40,9 @@ export function formatFriendlyAuditError(err: unknown): string {
   }
   if (/503|UNAVAILABLE|high demand|overloaded/i.test(msg)) {
     return "The verification service is temporarily busy due to high traffic. Please wait a few seconds and try again.";
+  }
+  if (/aborted|timeout|ETIMEDOUT/i.test(msg)) {
+    return "The verification service took too long to respond. Please try again in a few seconds.";
   }
   if (/RESOURCE_EXHAUSTED|429/i.test(msg)) {
     return "Too many requests in a short time. Please wait a moment and try again.";
@@ -57,6 +60,8 @@ function createGenAIClient(): GoogleGenAI {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
+      timeout: 20000,
+      retryOptions: { attempts: 1 },
       headers: {
         "User-Agent": "finance-hub-auditor",
       },
@@ -74,10 +79,8 @@ async function generateWithFallback(
 ): Promise<string> {
   const attempts: Array<{ model: string; delayMs: number }> = [
     { model: PRIMARY_MODEL, delayMs: 0 },
+    { model: FALLBACK_MODEL, delayMs: 300 },
     { model: FALLBACK_MODEL, delayMs: 1000 },
-    { model: FALLBACK_MODEL, delayMs: 2200 },
-    { model: PRIMARY_MODEL, delayMs: 3500 },
-    { model: FALLBACK_MODEL, delayMs: 5000 },
   ];
 
   let lastError: unknown = null;
@@ -367,46 +370,68 @@ ${policyText}
 LIMITS:
 ${limitsText}`;
 
-  const promptText = `Audit these ${claims.length} claims for "${batchName}".
-Also analyze repeat patterns across Sales, Marketing, HR, and Engineering.
+  const CHUNK_SIZE = 5;
+  const claimChunks: ExpenseClaim[][] = [];
+  for (let i = 0; i < claims.length; i += CHUNK_SIZE) {
+    claimChunks.push(claims.slice(i, i + CHUNK_SIZE));
+  }
+
+  const chunkOutputs = await Promise.all(
+    claimChunks.map(async (chunk, chunkIndex) => {
+      const chunkClaimIds = new Set(chunk.map((c) => c.id));
+      const chunkSerialized = serializedClaims.filter((sc) =>
+        chunkClaimIds.has(sc.claimId)
+      );
+
+      const promptText = `Audit these ${chunk.length} claims (batch segment ${
+        chunkIndex + 1
+      }/${claimChunks.length}) for "${batchName}". Keep reasons concise (1-2 sentences) and clarification emails concise.
+Also summarize repeat patterns across Sales, Marketing, HR, and Engineering.
 
 HISTORICAL RECORDS:
 ${historyText}
 
 CLAIMS:
-${JSON.stringify(serializedClaims, null, 2)}`;
+${JSON.stringify(chunkSerialized, null, 2)}`;
 
-  const parts: Array<
-    { text: string } | { inlineData: { mimeType: string; data: string } }
-  > = [{ text: promptText }];
+      const parts: Array<
+        { text: string } | { inlineData: { mimeType: string; data: string } }
+      > = [{ text: promptText }];
 
-  for (const claim of claims) {
-    if (claim.attachedFile?.base64Data && claim.attachedFile?.mimeType) {
-      parts.push({
-        text: `Attached receipt file for ${claim.id} (${claim.employeeName}, ${claim.merchantName}, ₹${claim.amount}):`,
-      });
-      parts.push({
-        inlineData: {
-          mimeType: claim.attachedFile.mimeType,
-          data: claim.attachedFile.base64Data,
-        },
-      });
-    }
-  }
+      for (const claim of chunk) {
+        if (claim.attachedFile?.base64Data && claim.attachedFile?.mimeType) {
+          parts.push({
+            text: `Attached receipt file for ${claim.id} (${claim.employeeName}, ${claim.merchantName}, ₹${claim.amount}):`,
+          });
+          parts.push({
+            inlineData: {
+              mimeType: claim.attachedFile.mimeType,
+              data: claim.attachedFile.base64Data,
+            },
+          });
+        }
+      }
 
-  const rawText = await generateWithFallback(
-    ai,
-    parts,
-    systemInstruction,
-    AUDIT_RESPONSE_SCHEMA
+      const rawText = await generateWithFallback(
+        ai,
+        parts,
+        systemInstruction,
+        AUDIT_RESPONSE_SCHEMA
+      );
+
+      try {
+        return JSON.parse(rawText) as AuditModelOutput;
+      } catch {
+        throw new Error("Could not parse the audit response.");
+      }
+    })
   );
 
-  let parsed: AuditModelOutput;
-  try {
-    parsed = JSON.parse(rawText) as AuditModelOutput;
-  } catch {
-    throw new Error("Could not parse the audit response.");
-  }
+  const parsed: AuditModelOutput = {
+    summaryNote: chunkOutputs[0]?.summaryNote || "",
+    items: chunkOutputs.flatMap((o) => o.items || []),
+    departmentNotes: chunkOutputs[0]?.departmentNotes || [],
+  };
 
   const resultMap = new Map(parsed.items.map((item) => [item.claimId, item]));
   const nowIso = new Date().toISOString();
