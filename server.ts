@@ -9,7 +9,10 @@ import {
   runComplianceAudit,
 } from "./server/auditAgent.ts";
 import { readAuditLogs } from "./server/auditLogStore.ts";
-import { runDeterministicTestSuite } from "./server/policyAndFraud.ts";
+import {
+  runDeterministicPolicyAudit,
+  runDeterministicTestSuite,
+} from "./server/policyAndFraud.ts";
 import type { ExpenseClaim } from "./src/types/audit.ts";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -104,6 +107,28 @@ async function startServer() {
           : 500;
       res.status(status).json({ error: message });
     }
+  });
+
+  app.post("/api/audit-rules", (req, res) => {
+    const { batchId, batchName, claims } = req.body as {
+      batchId?: string;
+      batchName?: string;
+      claims?: ExpenseClaim[];
+    };
+
+    if (!Array.isArray(claims) || claims.length === 0) {
+      res.status(400).json({
+        error: "Request must include a non-empty claims array.",
+      });
+      return;
+    }
+
+    const result = runDeterministicPolicyAudit(
+      batchId || `batch-${Date.now()}`,
+      batchName || "Custom Expense Batch",
+      claims
+    );
+    res.json(result);
   });
 
   if (process.env.NODE_ENV === "production") {
