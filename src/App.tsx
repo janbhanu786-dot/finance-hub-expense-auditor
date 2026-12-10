@@ -111,10 +111,14 @@ export default function App() {
     const batchName =
       currentBatch?.name || `Custom Expense Batch (${claims.length} Claims)`;
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 65000);
+
     try {
       const response = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           batchId: selectedBatchId,
           batchName,
@@ -136,12 +140,19 @@ export default function App() {
 
       setAuditResponse(data as BatchAuditResponse);
     } catch (err: unknown) {
-      setAuditError(
-        err instanceof Error
-          ? err.message
-          : "Unable to complete the expense audit."
-      );
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setAuditError(
+          "The audit request timed out. Please wait a moment and click Run Audit again."
+        );
+      } else {
+        setAuditError(
+          err instanceof Error
+            ? err.message
+            : "Unable to complete the expense audit."
+        );
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setIsAuditing(false);
     }
   };
