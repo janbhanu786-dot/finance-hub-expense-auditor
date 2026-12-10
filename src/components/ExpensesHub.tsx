@@ -42,6 +42,7 @@ interface ExpensesHubProps {
   isAuditing: boolean;
   auditError: string | null;
   onRunAudit: () => void;
+  onRunRulesAudit: () => void;
   onOpenNewExpense: () => void;
   onOpenAuditLog: () => void;
   onOverrideResult: (
@@ -74,6 +75,7 @@ export function ExpensesHub({
   isAuditing,
   auditError,
   onRunAudit,
+  onRunRulesAudit,
   onOpenNewExpense,
   onOpenAuditLog,
   onOverrideResult,
@@ -214,11 +216,31 @@ export function ExpensesHub({
   return (
     <div className="space-y-4">
       {auditError && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-xs text-rose-900">
-          <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-          <div>
-            <span className="font-semibold">Audit Request Failed: </span>
-            {auditError}
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-900">
+          <div className="flex items-start gap-2.5">
+            <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-semibold">Audit Request Failed: </span>
+              {auditError}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onRunAudit}
+              disabled={isAuditing}
+              className="px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-100/60 text-rose-900 font-semibold transition-colors disabled:opacity-50"
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              onClick={onRunRulesAudit}
+              disabled={isAuditing}
+              className="px-3 py-1.5 rounded-lg bg-[#14532D] hover:bg-[#166534] text-white font-semibold transition-colors disabled:opacity-50"
+            >
+              Run Rules-Based Audit
+            </button>
           </div>
         </div>
       )}
