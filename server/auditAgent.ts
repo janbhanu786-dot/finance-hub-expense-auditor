@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
+import { GoogleGenAI, Type } from "@google/genai";
 import {
   COMPANY_POLICY_RULES,
   HISTORICAL_DEPARTMENT_TOTAL_CLAIMS,
@@ -72,10 +72,12 @@ async function generateWithFallback(
   systemInstruction: string,
   responseSchema: Record<string, unknown>
 ): Promise<string> {
-  const attempts: Array<{ model: string; delayMs: number; useThinking: boolean }> = [
-    { model: PRIMARY_MODEL, delayMs: 0, useThinking: true },
-    { model: FALLBACK_MODEL, delayMs: 500, useThinking: false },
-    { model: PRIMARY_MODEL, delayMs: 1400, useThinking: true },
+  const attempts: Array<{ model: string; delayMs: number }> = [
+    { model: PRIMARY_MODEL, delayMs: 0 },
+    { model: FALLBACK_MODEL, delayMs: 1000 },
+    { model: FALLBACK_MODEL, delayMs: 2200 },
+    { model: PRIMARY_MODEL, delayMs: 3500 },
+    { model: FALLBACK_MODEL, delayMs: 5000 },
   ];
 
   let lastError: unknown = null;
@@ -90,9 +92,6 @@ async function generateWithFallback(
         contents: { parts },
         config: {
           systemInstruction,
-          ...(attempt.useThinking
-            ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-            : {}),
           responseMimeType: "application/json",
           responseSchema,
           seed: 42,
