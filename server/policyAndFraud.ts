@@ -1,13 +1,23 @@
 import {
   COMPANY_POLICY_JSON,
   EMPLOYEE_HISTORICAL_MEAL_AMOUNTS,
+  HISTORICAL_DEPARTMENT_TOTAL_CLAIMS,
+  HISTORICAL_VIOLATION_RECORDS,
 } from "../src/data/policyAndSamples.ts";
 import type {
   AuditDecision,
+  AuditLogEntry,
+  AuditTraceStep,
+  AuditedClaimResult,
+  BatchAuditResponse,
+  Department,
+  DepartmentPatternInsight,
   DeterministicSignals,
   ExpenseClaim,
   PolicyTestCaseResult,
+  ViolatedClause,
 } from "../src/types/audit.ts";
+import { appendAuditLogs } from "./auditLogStore.ts";
 
 const WEEKDAYS = [
   "Sunday",
@@ -607,3 +617,309 @@ export function runDeterministicTestSuite(): PolicyTestCaseResult[] {
     };
   });
 }
+
+export function runDeterministicPolicyAudit(
+  batchId: string,
+  batchName: string,
+  claims: ExpenseClaim[]
+): BatchAuditResponse {
+  const signalsByClaim = buildDeterministicSignals(claims);
+  const nowIso = new Date().toISOString();
+
+  const results: AuditedClaimResult[] = claims.map((claim) => {
+    const signals = signalsByClaim.get(claim.id)!;
+    const receiptLines = (claim.receiptText || "").split("\n");
+    const alcoholRegex =
+      /\b(alcohol|beer|wine|whisky|whiskey|vodka|rum|gin|cocktail|bar tab|draught|spirits)\b/i;
+    const alcoholLines = receiptLines
+      .map((l) => l.trim())
+      .filter((l) => alcoholRegex.test(l));
+    const hasAlcohol =
+      alcoholRegex.test(claim.merchantCategory) || alcoholLines.length > 0;
+
+    let decision: AuditDecision = "Auto-Approved";
+    let approvedAmount = claim.amount;
+    let flaggedAmount = 0;
+    let rejectedAmount = 0;
+    const violatedClauses: ViolatedClause[] = [];
+    let reason = `Compliant ${signals.dayOfWeek} ${claim.merchantCategory.toLowerCase()} claim within company policy limits.`;
+    let flaggedLineItems: string[] = [];
+    let splitGroupLabel: string | undefined;
+    let duplicateGroupLabel: string | undefined;
+    let safeCheckTriggered = false;
+    let emailClause = "";
+    let emailDetails = "";
+
+    const catLower = claim.merchantCategory.toLowerCase();
+    const capClause: ViolatedClause = catLower.includes("hotel")
+      ? { policyId: "POL-01", clauseCode: "Policy 1.1", clauseTitle: "Hotel Stay Limit" }
+      : catLower.includes("taxi") || catLower.includes("cab")
+      ? { policyId: "POL-02", clauseCode: "Policy 1.2", clauseTitle: "Taxi & Local Travel Limit" }
+      : { policyId: "POL-03", clauseCode: "Policy 2.1", clauseTitle: "Daily Food Allowance" };
+
+    if (signals.receiptIssue) {
+      decision = "Flagged for Clarification";
+      approvedAmount = 0;
+      flaggedAmount = claim.amount;
+      safeCheckTriggered = true;
+      violatedClauses.push({
+        policyId: "POL-07",
+        clauseCode: "Policy 6.1",
+        clauseTitle: "Receipt Integrity & Safe Handling",
+      });
+      reason = `${signals.receiptIssue} Held safely at ₹0 under Policy 6.1.`;
+      emailClause = "Policy 6.1 (Receipt Integrity & Safe Handling)";
+      emailDetails =
+        "The attached receipt print is unreadable or incomplete, so we could not verify the line items. Could you please reply with a clearer copy or PDF receipt?";
+    } else if (signals.amountMismatchNote) {
+      decision = "Flagged for Clarification";
+      approvedAmount = 0;
+      flaggedAmount = claim.amount;
+      safeCheckTriggered = true;
+      violatedClauses.push({
+        policyId: "POL-07",
+        clauseCode: "Policy 6.1",
+        clauseTitle: "Receipt Integrity & Safe Handling",
+      });
+      reason = `${signals.amountMismatchNote} Held safely at ₹0 under Policy 6.1.`;
+      emailClause = "Policy 6.1 (Receipt Integrity & Safe Handling)";
+      emailDetails = `${signals.amountMismatchNote} Could you please confirm the final amount or upload the itemized tax receipt?`;
+    } else if (hasAlcohol) {
+      decision = "Rejected";
+      approvedAmount = 0;
+      rejectedAmount = claim.amount;
+      flaggedLineItems = alcoholLines.length > 0 ? alcoholLines : [claim.merchantCategory];
+      violatedClauses.push({
+        policyId: "POL-05",
+        clauseCode: "Policy 4.2",
+        clauseTitle: "Alcohol Not Allowed",
+      });
+      reason = `Rejected under Policy 4.2: alcoholic beverages are strictly non-reimbursable (${flaggedLineItems.join(", ")}).`;
+      emailClause = "Policy 4.2 (Alcohol Not Allowed)";
+      emailDetails =
+        "Alcoholic beverages on corporate receipts cannot be reimbursed under company travel and entertainment rules. Please submit an itemized food-only receipt if applicable.";
+    } else if (signals.duplicateCandidateWith.length > 0) {
+      decision = "Flagged for Clarification";
+      approvedAmount = 0;
+      flaggedAmount = claim.amount;
+      duplicateGroupLabel = "Duplicate Group";
+      violatedClauses.push({
+        policyId: "POL-06",
+        clauseCode: "Policy 5.3",
+        clauseTitle: "Split Billing & Duplicate Detection",
+      });
+      reason = `Matches another submission (${signals.duplicateCandidateWith.join(", ")}) on date, amount, and merchant under Policy 5.3.`;
+      emailClause = "Policy 5.3 (Split Billing & Duplicate Detection)";
+      emailDetails = `This receipt appears to match ${signals.duplicateCandidateWith.join(", ")}. Could you confirm whether these are separate trips or a duplicate entry?`;
+    } else if (signals.splitBillingCandidateWith.length > 0) {
+      decision = "Flagged for Clarification";
+      approvedAmount = 0;
+      flaggedAmount = claim.amount;
+      splitGroupLabel = "Split-Billing Group";
+      violatedClauses.push({
+        policyId: "POL-06",
+        clauseCode: "Policy 5.3",
+        clauseTitle: "Split Billing & Duplicate Detection",
+      });
+      reason = `Consecutive bill below ₹5,000 threshold at similar merchant (${signals.splitBillingCandidateWith.join(", ")}) flagged under Policy 5.3.`;
+      emailClause = "Policy 5.3 (Split Billing & Duplicate Detection)";
+      emailDetails = `We noticed consecutive receipts below the ₹5,000 approval threshold at ${claim.merchantName} on ${claim.expenseDate} (${signals.splitBillingCandidateWith.join(", ")}). Please share the consolidated bill and manager sign-off.`;
+    } else if (signals.isWeekend && !claim.preApprovalId) {
+      decision = "Flagged for Clarification";
+      approvedAmount = 0;
+      flaggedAmount = claim.amount;
+      violatedClauses.push({
+        policyId: "POL-04",
+        clauseCode: "Policy 3.1",
+        clauseTitle: "Weekend Meals & Travel",
+      });
+      reason = `${signals.dayOfWeek} expense (${claim.expenseDate}) has no manager Pre-Approval ID under Policy 3.1.`;
+      emailClause = "Policy 3.1 (Weekend Meals & Travel)";
+      emailDetails = `Weekend claims (${signals.dayOfWeek}, ${claim.expenseDate}) require prior manager sign-off. Please reply with your Pre-Approval ID so we can process reimbursement.`;
+    } else if (signals.anomalyNote) {
+      decision = "Flagged for Clarification";
+      approvedAmount = 0;
+      flaggedAmount = claim.amount;
+      violatedClauses.push(capClause);
+      reason = signals.anomalyNote;
+      emailClause = `${capClause.clauseCode} (${capClause.clauseTitle})`;
+      emailDetails = `${signals.anomalyNote} Could you confirm attendee count or share business context for this higher-than-usual meal claim?`;
+    } else if (signals.ruleExcessAmount > 0) {
+      decision = "Auto-Approved";
+      approvedAmount = signals.ruleEligibleAmount;
+      rejectedAmount = signals.ruleExcessAmount;
+      violatedClauses.push(capClause);
+      reason = `Partially approved ₹${approvedAmount.toLocaleString("en-IN")} within daily ${claim.merchantCategory} limit; excess ₹${rejectedAmount.toLocaleString("en-IN")} rejected under ${capClause.clauseCode}.`;
+      emailClause = `${capClause.clauseCode} (${capClause.clauseTitle})`;
+      emailDetails = `Your claim of ₹${claim.amount.toLocaleString("en-IN")} exceeds the daily cap, so ₹${approvedAmount.toLocaleString("en-IN")} has been approved and the excess ₹${rejectedAmount.toLocaleString("en-IN")} could not be reimbursed.`;
+    }
+
+    const firstName = claim.employeeName.split(" ")[0] || claim.employeeName;
+    const clarificationEmail =
+      decision !== "Auto-Approved" || rejectedAmount > 0
+        ? {
+            subject: `Clarification needed for expense ${claim.id} (${claim.merchantName})`,
+            recipientName: claim.employeeName,
+            recipientEmail: claim.employeeEmail,
+            body: `Hi ${firstName},\n\nThank you for submitting your expense claim (${claim.id} — ${claim.merchantName}, ₹${claim.amount.toLocaleString("en-IN")} on ${claim.expenseDate}).\n\nUnder ${emailClause}, ${emailDetails}\n\nRegards,\nFinance Audit Team`,
+          }
+        : undefined;
+
+    const auditTrace: AuditTraceStep[] = [
+      {
+        tool: "Receipt Parser",
+        status: signals.receiptIssue || signals.amountMismatchNote ? "Warning" : "Pass",
+        detail:
+          signals.receiptIssue ||
+          signals.amountMismatchNote ||
+          `Verified ${claim.merchantName} receipt for ₹${claim.amount.toLocaleString("en-IN")}.`,
+      },
+      {
+        tool: "Policy Engine",
+        status:
+          decision === "Rejected"
+            ? "Violation"
+            : (signals.isWeekend && !claim.preApprovalId) || signals.ruleExcessAmount > 0
+            ? "Warning"
+            : "Pass",
+        detail:
+          signals.isWeekend && !claim.preApprovalId
+            ? `${signals.dayOfWeek} expense missing manager pre-approval (Policy 3.1).`
+            : signals.ruleExcessAmount > 0
+            ? `Eligible ₹${signals.ruleEligibleAmount.toLocaleString("en-IN")}, excess ₹${signals.ruleExcessAmount.toLocaleString("en-IN")}.`
+            : `Checked against daily category limits (${claim.merchantCategory}).`,
+      },
+      {
+        tool: "Split & Duplicate Detector",
+        status:
+          signals.splitBillingCandidateWith.length > 0 ||
+          signals.duplicateCandidateWith.length > 0
+            ? "Warning"
+            : "Pass",
+        detail:
+          signals.splitBillingCandidateWith.length > 0
+            ? `Grouped with ${signals.splitBillingCandidateWith.join(", ")} (Policy 5.3).`
+            : signals.duplicateCandidateWith.length > 0
+            ? `Matches ${signals.duplicateCandidateWith.join(", ")} (Policy 5.3).`
+            : "No consecutive split or duplicate bills found.",
+      },
+      {
+        tool: "Anomaly Analyzer",
+        status: signals.anomalyNote ? "Warning" : "Pass",
+        detail:
+          signals.anomalyNote ||
+          "Spend pattern is within normal employee historical range.",
+      },
+      {
+        tool: "Decision Engine",
+        status:
+          decision === "Auto-Approved"
+            ? "Pass"
+            : decision === "Flagged for Clarification"
+            ? "Warning"
+            : "Violation",
+        detail: `${decision} — Approved ₹${approvedAmount.toLocaleString("en-IN")}. ${reason}`,
+      },
+    ];
+
+    return {
+      claimId: claim.id,
+      decision,
+      approvedAmount: Number(approvedAmount.toFixed(2)),
+      flaggedAmount: Number(flaggedAmount.toFixed(2)),
+      rejectedAmount: Number(rejectedAmount.toFixed(2)),
+      violatedClauses,
+      reason,
+      flaggedLineItems,
+      splitGroupLabel,
+      duplicateGroupLabel,
+      safeCheckTriggered,
+      auditTrace,
+      clarificationEmail,
+      deterministicSignals: signals,
+    };
+  });
+
+  const claimById = new Map(claims.map((c) => [c.id, c]));
+  const logEntries: AuditLogEntry[] = results.map((r, idx) => {
+    const c = claimById.get(r.claimId)!;
+    return {
+      logId: `LOG-${Date.now()}-${idx + 1}`,
+      claimId: r.claimId,
+      employeeId: c.employeeId,
+      employeeName: c.employeeName,
+      department: c.department,
+      merchantName: c.merchantName,
+      decision: r.decision,
+      policyIds: r.violatedClauses.map((v) => v.policyId || v.clauseCode),
+      reason: r.reason,
+      submittedAmount: c.amount,
+      approvedAmount: r.approvedAmount,
+      timestamp: nowIso,
+    };
+  });
+  appendAuditLogs(logEntries);
+
+  const counts = {
+    autoApproved: results.filter((r) => r.decision === "Auto-Approved").length,
+    flagged: results.filter((r) => r.decision === "Flagged for Clarification").length,
+    rejected: results.filter((r) => r.decision === "Rejected").length,
+  };
+
+  const departments: Department[] = ["Sales", "Marketing", "HR", "Engineering"];
+  const departmentInsights: DepartmentPatternInsight[] = departments.map((dept) => {
+    const hist = HISTORICAL_VIOLATION_RECORDS.filter((h) => h.department === dept);
+    const currentBreaches = results.filter((r) => {
+      const c = claimById.get(r.claimId);
+      return (
+        c?.department === dept &&
+        (r.decision !== "Auto-Approved" || r.rejectedAmount > 0)
+      );
+    });
+    const histSum = hist.reduce((s, h) => s + h.amount, 0);
+    const currSum = currentBreaches.reduce(
+      (s, r) => s + r.flaggedAmount + r.rejectedAmount,
+      0
+    );
+    const totalReviewed =
+      HISTORICAL_DEPARTMENT_TOTAL_CLAIMS[dept] +
+      claims.filter((c) => c.department === dept).length;
+    const totalViolations = hist.length + currentBreaches.length;
+    const violationRatePct = Number(
+      ((totalViolations / Math.max(1, totalReviewed)) * 100).toFixed(1)
+    );
+
+    return {
+      department: dept,
+      historicalClaims: HISTORICAL_DEPARTMENT_TOTAL_CLAIMS[dept],
+      historicalViolations: hist.length,
+      currentBatchViolations: currentBreaches.length,
+      violationRatePct,
+      totalRejectedOrFlaggedAmount: Number((histSum + currSum).toFixed(2)),
+      commonIssue: hist[0]?.issue ?? "None",
+      note: `${totalViolations} violations across ${totalReviewed} claims (${violationRatePct}% violation rate).`,
+    };
+  });
+
+  return {
+    batchId,
+    batchName,
+    auditedAt: nowIso,
+    totalSubmitted: Number(claims.reduce((s, c) => s + (Number(c.amount) || 0), 0).toFixed(2)),
+    totalAutoApproved: Number(results.reduce((s, r) => s + r.approvedAmount, 0).toFixed(2)),
+    totalFlagged: Number(results.reduce((s, r) => s + r.flaggedAmount, 0).toFixed(2)),
+    totalRejected: Number(results.reduce((s, r) => s + r.rejectedAmount, 0).toFixed(2)),
+    suspiciousCount: results.filter(
+      (r) =>
+        Boolean(r.splitGroupLabel) ||
+        Boolean(r.duplicateGroupLabel) ||
+        Boolean(r.deterministicSignals.anomalyNote) ||
+        Boolean(r.deterministicSignals.amountMismatchNote)
+    ).length,
+    counts,
+    summaryNote: `Deterministic Policy Engine audit completed across ${claims.length} claims: ${counts.autoApproved} Auto-Approved, ${counts.flagged} Flagged for Clarification, ${counts.rejected} Rejected.`,
+    results,
+    departmentInsights,
+  };
+}
+
