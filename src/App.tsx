@@ -157,6 +157,47 @@ export default function App() {
     }
   };
 
+  const runRulesAudit = async () => {
+    if (claims.length === 0 || isAuditing) return;
+    setIsAuditing(true);
+    setAuditError(null);
+
+    const currentBatch = SAMPLE_BATCHES.find((b) => b.id === selectedBatchId);
+    const batchName =
+      currentBatch?.name || `Custom Expense Batch (${claims.length} Claims)`;
+
+    try {
+      const response = await fetch("/api/audit-rules", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          batchId: selectedBatchId,
+          batchName,
+          claims,
+        }),
+      });
+      const data = (await response.json()) as
+        | BatchAuditResponse
+        | { error?: string };
+      if (!response.ok || "error" in data) {
+        const errMsg =
+          "error" in data && data.error
+            ? data.error
+            : `Rules audit failed (status ${response.status}).`;
+        throw new Error(errMsg);
+      }
+      setAuditResponse(data as BatchAuditResponse);
+    } catch (err: unknown) {
+      setAuditError(
+        err instanceof Error
+          ? err.message
+          : "Unable to complete the deterministic rules audit."
+      );
+    } finally {
+      setIsAuditing(false);
+    }
+  };
+
   const handleOverrideResult = (
     claimId: string,
     decision: AuditDecision,
@@ -363,6 +404,7 @@ export default function App() {
             isAuditing={isAuditing}
             auditError={auditError}
             onRunAudit={runAudit}
+            onRunRulesAudit={runRulesAudit}
             onOpenNewExpense={() => setActiveTab("new-expense")}
             onOpenAuditLog={() => setActiveTab("audit-log")}
             onOverrideResult={handleOverrideResult}
